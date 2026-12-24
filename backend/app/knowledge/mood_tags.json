@@ -1,6 +1,6 @@
 {
  "version": 1,
- "about": "Last.fm listener tags that describe how a song feels, placed on the same valence-energy map as the mood chips (0-1). Hand-made by the Muse team; genre tags are mapped through genre_kb.json instead.",
+ "about": "Last.fm listener tags that describe how a song feels, placed on the same valence-energy map as the mood chips (0-1). Hand-made for Muse; genre tags are mapped through genre_kb.json instead.",
  "tags": {
   "happy": {
    "valence": 0.85,

@@ -1,6 +1,6 @@
 # Muse — Requirements
 
-> **Source:** Muse synopsis (FR1–FR10, NFRs), the course guidelines (CSDV2010P), and the team's quality brief (security, privacy, wellbeing, reliability, documentation).
+> **Source:** Muse synopsis (FR1–FR10, NFRs), the course guidelines (CSDV2010P), and the project's quality brief (security, privacy, wellbeing, reliability, documentation).
 > **Status column:** `Planned` → `Implemented` → `Verified`. A requirement counts as *Verified* only when a test or a recorded manual check proves it. The evidence goes in the last column.
 
 ---
@@ -62,7 +62,7 @@
 | A2 | Users of the demo are the ≤ 5 accounts added to the Spotify dashboard | Others will get a Spotify error at login — documented in the README |
 | A3 | Users type mood text in English | Classifier accuracy drops; chips remain reliable |
 | A4 | Render and Atlas free tiers stay available | Fallback is documented local deployment (allowed by the guidelines) |
-| A5 | No real personal data beyond the team's own test accounts is used during development | — |
+| A5 | No real personal data beyond the project's own test accounts is used during development | — |
 
 ## 5. Scoped-down or excluded requirements (and why)
 
@@ -75,7 +75,7 @@ The quality brief is written for a commercial product. Muse is a Semester III pr
 | Defined availability SLA | Best-effort availability with stated RPO 24 h / RTO 1 h | The free hosting tier sleeps; promising an SLA would be false. |
 | Automated backups | Manual `mongodump` before demos and releases, plus one rehearsed restore | Atlas M0 has no self-service backups; automating dumps of user data into CI artifacts would be a privacy risk. |
 | Penetration testing / enterprise DevSecOps | CodeQL, pip-audit, Dependabot, secret scanning, security unit tests, and a STRIDE threat model | The guidelines list enterprise DevSecOps platforms as out of scope; the free GitHub tools cover the main risks. |
-| Formal incident response team | A one-page incident runbook (detect → contain → rotate secrets → notify team → post-mortem) | Three-person team, no public users. |
+| Formal incident response team | A one-page incident runbook (detect → contain → rotate secrets → notify users → post-mortem) | Small project, no public users. |
 | Multi-instance scalability | A single instance; rate-limit state in memory | Five users. Moving rate limits to MongoDB or Redis is noted in ADR-0001 as the scale-out path. |
 | WCAG 2.2 AA now | Applies in Phase 2 (frontend) | Phase 1 has no UI apart from the auto-generated Swagger docs. |
 | Database migrations framework | Versioned documents + numbered scripts | MongoDB has no fixed schema; a framework adds nothing at this size. |

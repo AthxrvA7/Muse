@@ -1,6 +1,6 @@
 # Contributing to Muse
 
-This guide is how the three of us work. If something here stops matching reality, fix this file in a PR.
+This guide is how Muse is built. If something here stops matching reality, fix this file in a PR.
 
 ## 1. Workflow (GitHub Flow)
 

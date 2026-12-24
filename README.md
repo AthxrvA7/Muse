@@ -1,43 +1,206 @@
 # Muse 🎧
 
 [![CI](https://github.com/AthxrvA7/Muse/actions/workflows/ci.yml/badge.svg)](https://github.com/AthxrvA7/Muse/actions/workflows/ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-E4572E)](https://muse-api-mu05.onrender.com/app/)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**Mood-aware music curation on top of Spotify.**
+**Playlists for how you feel, from the music you love.**
 
-Muse combines how you feel *right now* with the music you say you love, ranks tracks with its own explainable scoring, and saves the result as a playlist in your Spotify account.
+Tell Muse how you feel, with a few mood chips or in your own words. It reads the mood, mixes songs you already love with ones you're likely to love, explains every pick, and saves the playlist to your Spotify with its own cover art. Over time it learns from your 👍 and 👎, shows how your moods change, and wraps it all into a shareable PDF.
 
-> **Status:** 🚧 Phase 1 (backend) in progress. This is a university DevOps & SCM project (CSDV2010P). See the [roadmap](docs/ROADMAP.md).
+**Live:** [muse-api-mu05.onrender.com/app](https://muse-api-mu05.onrender.com/app/) · **API docs:** [/docs](https://muse-api-mu05.onrender.com/docs)
+
+![Muse playlist page](docs/screenshots/web/playlist.jpg)
+
+> The live app runs in Spotify's Development Mode, so logging in works only for allowlisted Spotify accounts. Everything else (mood reading, the website, the API docs) is open to try. The free server sleeps when idle; the first visit can take about a minute.
 
 ---
 
-## Problem statement
+## Why Muse
 
-Music recommenders usually suggest tracks from your long-term listening habits, and generic mood playlists give everyone the same songs for "sad" or "focus". Neither answers the real question: *given what I like and how I feel right now, what should I listen to?*
+Music apps recommend from your long-term listening, so they're great at "more of the same" but blind to how you feel today. Mood playlists go the other way: one "Sad Hours" for everyone, not your artists, not your language.
 
-Muse is an independent personalisation layer. It uses Spotify for login, catalogue search and playlist creation, and applies its own mood analysis and recommendation logic.
-
-## Team
-
-| Member | Role |
-|---|---|
-| Atharva Ingale | Backend, AI/ML, data intelligence & deployment |
-| Darsh | SCM, testing, containerisation & CI/CD |
-| Piyush | Frontend, UI/UX & monitoring |
+Muse sits in between. Spotify is used only for login, catalogue search and saving playlists; the mood reading, scoring, explanations and learning are Muse's own.
 
 ## Features
 
-| Stage | Feature | Status |
-|---|---|---|
-| Classics: "Know your music" | Database ✅, Spotify login ✅, preference profile ✅, reference tracks ✅, Music DNA ✅ | Done (backend) |
-| Essential: "Curate for me" | Mood analysis ✅, preference + mood scoring ✅, explained playlist ✅, export to Spotify ✅, songs you already play ✅, song moods from Last.fm listener tags ✅, similar artists ✅, familiar ↔ new slider ✅, "Give me another" ✅ | Done |
-| Advanced: "Learn from me" | Feedback loop (👍/👎) ✅, adaptive recommendations ✅, mood trajectory (opt-in) ✅, history page ✅ | Done |
-| Extras | 30-second previews ✅, mood cover art ✅, **Muse Rewind**: a Wrapped-style PDF of your moods and music to share ✅, **room mode**: a class shares its mood live from their phones ✅, an interactive presentation deck at `/app/#/present` ✅ | Done |
+**Know your music**
 
-## Try the mood engine
+- Taste profile: favourite artists, genres, languages, styles and reference songs, or import it from your Spotify top artists in one click
+- Music DNA: your genres placed on the same mood map Muse uses, so you can see your taste's centre
 
-Start the backend (see Setup), open http://127.0.0.1:8000/docs and call **POST /api/v1/mood/analyze**:
+**Curate for me**
+
+- 20 mood chips, or free text read by a trained emotion classifier (never stored)
+- Playlists of 10 to 30 songs: one language, one consistent genre, a familiar ↔ new slider, real BPM on every song
+- An explanation for every song ("Picked because it feels calm and low-energy like your mood, and it's by Prateek Kuhad, one of your favourites")
+- 30-second previews with a mini player, "Give me another" for a fresh set
+- Saved to your Spotify with cover art painted from the mood
+
+**Learn from me**
+
+- 👍/👎 on any song shapes the next playlists, with small capped nudges you can see in the reasons
+- Opt-in mood trajectory: a mood map and an over-time chart of how your moods moved (numbers and mood words only)
+- History of saved playlists and recent curations
+
+**Share and play**
+
+- **Muse Rewind**: a colourful, Wrapped-style PDF of your month: mood of the month, your Muse personality, mood journey, golden hour, top artists, taste × mood match
+- **Room mode**: a group scans a QR code and taps their moods on their phones; the screen shows the live mood map and Muse plays the room
+- An interactive presentation deck built into the app (`/app/#/present`)
+
+**Everywhere**
+
+- Light and dark themes, phone to desktop, respects "reduce motion"
+- Download all your data, or delete your account, in one click
+
+## Screenshots
+
+| Pick a mood | Music DNA |
+|---|---|
+| ![Discover page with mood chips](docs/screenshots/web/discover.jpg) | ![Music DNA page](docs/screenshots/web/music-dna.jpg) |
+| **Mood trajectory** | **Muse Rewind** |
+| ![History page with the mood map](docs/screenshots/web/mood-trajectory.jpg) | ![Rewind page with the PDF preview](docs/screenshots/web/rewind.jpg) |
+
+<p align="center"><img src="docs/screenshots/web/phone.webp" alt="Muse on a phone, in light and dark themes" width="720"></p>
+
+<sub>Screenshots use the website's demo data.</sub>
+
+## How it works
+
+```mermaid
+flowchart LR
+    A["Mood chips<br/>or your words"] --> B["Mood engine<br/>valence + energy"]
+    T["Your taste<br/>or Spotify top artists"] --> P
+    B --> P["Plan searches"]
+    P --> G["Gather candidates<br/>(Spotify search)"]
+    G --> R["Profile each song<br/>(Last.fm listener tags)"]
+    R --> S["Score<br/>mood fit + taste fit"]
+    S --> L["Apply your 👍/👎"]
+    L --> F["One language,<br/>one genre, BPM<br/>(Deezer)"]
+    F --> M["Mix familiar + new,<br/>explain every pick"]
+    M --> SP["Save to Spotify<br/>+ cover art"]
+```
+
+- **Mood engine.** Every mood is a point on a valence × energy map (Russell's circumplex). Chips map to fixed points; free text goes through a TF-IDF + logistic regression classifier trained on 18,000 labelled sentences (0.88 accuracy, 0.84 macro-F1). Below 50% confidence it doesn't guess: it falls back to known mood words. A wellbeing check shows a helpline when text suggests distress.
+- **Recommender.** Spotify no longer offers audio features or recommendations to new apps, so Muse builds its own signals: Last.fm listener tags for each song's mood, genre and language, a 60-genre knowledge base, and Deezer tempo matched by ISRC. Each song scores `mood_weight × mood_fit + taste_weight × taste_fit`, where mood fit is the distance on the map and the weights depend on what you want the music to do.
+- **Explainable by design.** Every reason names only the factors that actually scored the song, including what Muse learned from your ratings.
+
+The full design, with every decision and its alternatives, is in [Architecture](docs/ARCHITECTURE.md) and the [decision records](docs/adr/).
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Website | React 19, TypeScript, Vite, Tailwind CSS 4, framer-motion, Recharts |
+| Backend | Python 3.12, FastAPI, Pydantic, async PyMongo |
+| AI / data | scikit-learn (emotion classifier), Pandas (training), Pillow (cover art, Rewind PDF) |
+| Data | MongoDB Atlas (TTL indexes for expiring data) |
+| Music services | Spotify Web API, Last.fm API, Deezer API |
+| DevOps | Git + GitHub Flow, GitHub Actions, Docker + Docker Compose, Dependabot, Render |
+| Testing | pytest (400+ tests, 90% coverage gate), Node test runner, ESLint, TypeScript, Ruff |
+
+## Engineering highlights
+
+- **Modular monolith** ([ADR-0001](docs/adr/0001-modular-monolith.md)): one FastAPI service with clear layers (API, services, clients, repositories), serving the built website at `/app`.
+- **Security:** OAuth 2.0 authorisation-code login with single-use state; Spotify tokens encrypted at rest (Fernet); only hashed session IDs stored; httpOnly `SameSite=Lax` cookies with an Origin check; strict Content-Security-Policy; per-IP rate limits; request size limits. A hard allow-list means Muse can only create new playlists, never touch existing ones.
+- **Privacy:** mood text is never stored; mood history is opt-in and expires after 90 days; full data export and account deletion. See [Security, privacy & wellbeing](docs/SECURITY_PRIVACY.md).
+- **Resilience:** Spotify searches cached for 6 hours, rate-limit responses respected with `Retry-After`, partial results still make a playlist, separate liveness (`/health`) and readiness (`/ready`) checks, structured JSON logs with request IDs.
+- **CI/CD:** every push runs five GitHub Actions jobs; merges to `main` deploy automatically to Render.
+
+## Run it locally
+
+### Everything with Docker (one command)
+
+```bash
+git clone https://github.com/AthxrvA7/Muse.git
+cd Muse
+cp .env.example .env        # Windows: Copy-Item .env.example .env
+docker compose up --build
+```
+
+Open http://127.0.0.1:8000/app/ for the website and http://127.0.0.1:8000/docs for the API. Without Spotify keys the app still starts; search and login are then off. `docker compose down -v` also deletes the local database.
+
+### Backend and website separately (for development)
+
+```powershell
+# Backend (Windows PowerShell; on macOS/Linux use `source .venv/bin/activate`)
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements-dev.txt
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+```bash
+# Website, in a second terminal (needs Node 22)
+cd frontend
+npm ci
+npm run dev        # http://localhost:5173/app/, API calls go to the backend on port 8000
+npm run dev:demo   # or: the website alone, with demo data and no backend
+```
+
+### Configuration
+
+All settings come from environment variables (`.env` locally, the hosting dashboard in production). Never commit `.env`.
+
+| Variable | Needed for |
+|---|---|
+| `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REDIRECT_URI` | Spotify search and login |
+| `MONGODB_URI`, `MONGODB_DB` | Accounts, saved taste, playlists, ratings |
+| `TOKEN_ENCRYPTION_KEY` | Encrypting Spotify tokens (generate below) |
+| `LASTFM_API_KEY` | Song moods, genres and languages from listener tags (optional but recommended) |
+
+<details>
+<summary><b>Step-by-step: Spotify, MongoDB Atlas and the encryption key</b></summary>
+
+**Spotify**
+1. Create an app at https://developer.spotify.com/dashboard (API: Web API).
+2. Add the Redirect URI exactly: `http://127.0.0.1:8000/api/v1/auth/callback`
+3. Under **User Management**, add the Spotify accounts that will log in (Development Mode allows 5).
+4. Put the client ID and secret in `.env`.
+
+**MongoDB Atlas**
+1. Create a free **M0** cluster at https://cloud.mongodb.com (AWS, Mumbai `ap-south-1`).
+2. **Database Access:** add a user with an auto-generated password (letters and digits only, so the connection string needs no escaping).
+3. **Network Access:** add your IP address.
+4. **Connect → Drivers:** copy the connection string into `MONGODB_URI`, with the password in place of `<db_password>`.
+5. Start the backend and open http://127.0.0.1:8000/ready: it should show `"database": "ok"`. Muse creates its indexes on startup.
+
+**Encryption key**
+```bash
+cd backend
+python -c "from app.core.crypto import generate_key; print(generate_key())"
+```
+Put the printed value in `TOKEN_ENCRYPTION_KEY`.
+
+**Log in:** open http://127.0.0.1:8000/api/v1/auth/login (use `127.0.0.1`, not `localhost`, so the cookie matches). The browser only ever receives a random session ID; Spotify tokens stay on the server, encrypted.
+
+</details>
+
+## API
+
+Interactive docs at `/docs`. The main endpoints:
+
+| Endpoint | What it does |
+|---|---|
+| `POST /api/v1/mood/analyze` | Mood chips and/or text → valence, energy, tempo, mode, labels |
+| `POST /api/v1/curate` | Mood + taste → a ranked, explained playlist |
+| `POST /api/v1/playlists` | Save a playlist (with cover art) to your Spotify |
+| `GET/PUT /api/v1/preferences`, `GET /api/v1/preferences/dna` | Your taste profile and Music DNA |
+| `PUT/GET/DELETE /api/v1/feedback` | Rate songs 👍/👎, see or forget what Muse learned |
+| `GET /api/v1/moods/trajectory` | Your opt-in mood history and its summary |
+| `GET /api/v1/me/rewind` | Your Muse Rewind as a PDF |
+| `POST /api/v1/rooms`, `POST /api/v1/rooms/{code}/votes` | Room mode |
+| `GET /api/v1/me/data`, `DELETE /api/v1/me` | Download your data, delete your account |
+
+Try the mood engine without logging in:
 
 ```json
+POST /api/v1/mood/analyze
 {"chips": ["anxious", "low"], "text": "exams tomorrow, need to study"}
 ```
 
@@ -46,200 +209,49 @@ Start the backend (see Setup), open http://127.0.0.1:8000/docs and call **POST /
  "labels": ["anxious", "low"], "confidence": 0.9, "text_analysis": "keywords", "support": null}
 ```
 
-To retrain the emotion model: `cd backend`, `pip install -r requirements-train.txt`, `python -m scripts.train_mood_model`.
+## Tests and CI
 
-## Curate a playlist
-
-With Spotify connected (next section), call **POST /api/v1/curate** in `/docs`:
-
-```json
-{
-  "mood": {"chips": ["tired", "low"], "text": "long day, want something soft"},
-  "taste": {"artists": ["Prateek Kuhad"], "genres": ["indie folk", "bollywood"], "languages": ["hi", "en"]},
-  "size": 15
-}
-```
-
-Each returned track has `score`, `mood_fit`, `taste_fit` and a `reason`, e.g. *"Picked because you like Prateek Kuhad, and its indie folk feel fits your tired and low mood."* Allowed genres and languages: **GET /api/v1/curate/options**.
-
-## Connect Spotify (optional for tests, needed for search)
-
-1. Create an app at https://developer.spotify.com/dashboard (Redirect URI `http://127.0.0.1:8000/api/v1/auth/callback`, API: Web API).
-2. Put its credentials in `.env` (never commit this file):
-   ```
-   SPOTIFY_CLIENT_ID=...
-   SPOTIFY_CLIENT_SECRET=...
-   SPOTIFY_MARKET=IN
-   ```
-3. Start the backend and try **GET /api/v1/catalog/search** in `/docs`, e.g. `q=Prateek Kuhad`.
-
-Without credentials the app still runs; Spotify endpoints answer `503`. Tests never call the real Spotify.
-
-## Connect MongoDB (optional locally, required in production)
-
-Muse stores users, sessions and preferences in MongoDB. Locally it's optional: without it the mood and curate endpoints still work and `/ready` reports `degraded`.
-
-1. Create a free **M0** cluster at https://cloud.mongodb.com (AWS, Mumbai `ap-south-1`).
-2. **Security → Database Access:** add a database user with an auto-generated password (letters and numbers only, so the connection string needs no escaping).
-3. **Security → Network Access:** add your current IP address.
-4. **Connect → Drivers:** copy the connection string, put the password in place of `<db_password>`, and add it to `.env`:
-   ```
-   MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/
-   MONGODB_DB=muse
-   ```
-5. Start the backend and open http://127.0.0.1:8000/ready. It should show `"database": "ok"`.
-
-On startup Muse creates its indexes (unique IDs and auto-expiry for sessions and pending logins), so the `muse` database and its collections appear in Atlas after the first run. If your IP address changes, `/ready` shows `"database": "unavailable"` until you add the new one in Network Access.
-
-## Log in with Spotify
-
-Logging in lets Muse save your taste and create playlists in your Spotify account. It needs Spotify credentials, MongoDB (above) and an encryption key for stored tokens.
-
-1. In the Spotify dashboard, open your app → **Settings** and make sure this **Redirect URI** is listed exactly: `http://127.0.0.1:8000/api/v1/auth/callback`
-2. Under **User Management**, add the Spotify account(s) that will log in (Development Mode allows 5).
-3. Generate an encryption key and add it to `.env`:
-   ```powershell
-   cd backend
-   python -c "from app.core.crypto import generate_key; print(generate_key())"
-   ```
-   ```
-   TOKEN_ENCRYPTION_KEY=<the printed key>
-   ```
-4. Start the backend and open **http://127.0.0.1:8000/api/v1/auth/login** in the browser (use `127.0.0.1`, not `localhost`, so the cookie matches). After approving on Spotify you land on `/docs`, logged in; try **GET /api/v1/me**.
-
-Once logged in, save your taste with **PUT /api/v1/preferences**, see a summary with **GET /api/v1/preferences/dna** (Music DNA), and call **POST /api/v1/curate** without `taste` to curate from your saved profile (the response says `"taste_source": "saved_profile"`).
-
-To save a playlist, copy the track IDs from a curate response (`tracks[].track.id`) into **POST /api/v1/playlists** with a name. Muse creates a **private** playlist in your Spotify account and returns its link; **GET /api/v1/playlists** lists the ones it has saved.
-
-The browser only receives a random session ID in an `HttpOnly` cookie. Spotify tokens stay on the server, encrypted. **POST /api/v1/auth/logout** ends the session immediately.
-
-## Deployment
-
-The backend deploys to **Render** from `main` using [`render.yaml`](render.yaml), with MongoDB Atlas as the database. Step-by-step setup, rollback and troubleshooting are in the [deployment runbook](docs/DEPLOYMENT.md).
-
-**Live demo:** https://muse-api-mu05.onrender.com/app/ (the website) · https://muse-api-mu05.onrender.com/docs (API docs). The free instance sleeps when idle, so the first request can take about a minute. Logging in works only for Spotify accounts added to the app's Development Mode list.
-
-## Technology stack
-
-Python 3.12 · FastAPI · scikit-learn · MongoDB · Spotify Web API · pytest · Docker · GitHub Actions · Render
-
-The full design is in [Architecture](docs/ARCHITECTURE.md).
-
-## Setup
-
-### Prerequisites
-- Git
-- Python 3.12 or newer (`python --version`)
-- Docker Desktop (optional: runs the whole app, website and database with one command)
-
-### Run the backend locally (Windows PowerShell)
-
-```powershell
-git clone https://github.com/AthxrvA7/Muse.git
-cd Muse
-Copy-Item .env.example .env
-
+```bash
 cd backend
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements-dev.txt
+ruff check . && ruff format --check .
+pytest              # unit and API tests, with a 90% coverage gate in CI
+pytest --db         # also the database tests, in a throwaway database on MONGODB_URI
 
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+cd ../frontend
+npm run lint && npm run typecheck && npm test && npm run build
 ```
 
-Open http://127.0.0.1:8000/docs for the interactive API docs.
-
-On macOS or Linux, use `cp .env.example .env` and `source .venv/bin/activate` instead.
-
-### Run the tests
-
-```powershell
-cd backend
-pytest          # everything except the database tests (same as CI)
-pytest --db     # also runs the repository tests against MONGODB_URI from .env
-```
-
-`pytest --db` works in a throwaway database (`muse_test_<random>`) and removes it afterwards; the real `muse` database is never touched. CI runs the database tests against its own temporary MongoDB container, so it never needs the Atlas password.
-
-### Run the same checks as CI
-
-```powershell
-cd backend
-ruff check .
-ruff format --check .
-pytest
-```
-
-CI runs these automatically on every push and pull request (see the **Actions** tab), plus:
+Tests never call the real Spotify, Last.fm or Deezer: services are injected, so tests swap in fakes. Every push and pull request runs:
 
 | CI job | What it checks |
 |---|---|
-| Lint | Ruff lint and format check on the backend |
+| Lint | Ruff lint and format check |
 | Tests | pytest with a 90% coverage gate, then the database tests against a temporary MongoDB container |
-| Website | ESLint, TypeScript type check, unit tests and production build of `frontend/` |
-| Docker | Builds the image, starts it with MongoDB (`docker compose up --wait`) and smoke-tests `/health`, `/ready`, `/app/` and the non-root user |
-| Dependency audit | `pip-audit` on backend packages and `npm audit` on the website's runtime packages |
+| Website | ESLint, TypeScript type check, unit tests, production build |
+| Docker | Builds the image, starts it with MongoDB and smoke-tests `/health`, `/ready`, `/app/` and the non-root user |
+| Dependency audit | `pip-audit` and `npm audit` |
 
-Dependabot opens weekly pull requests for pip, npm, GitHub Actions and Docker image updates.
+GitHub Actions are pinned to commit SHAs, and Dependabot opens weekly update PRs for pip, npm, Actions and Docker images.
 
-### Run everything with Docker
+## Deployment
 
-One command builds the website, starts the backend and a local MongoDB:
+`main` deploys automatically to **Render** using the Blueprint in [`render.yaml`](render.yaml), with **MongoDB Atlas** as the database. Secrets live only in Render's dashboard. Setup, rollback and troubleshooting: [deployment runbook](docs/DEPLOYMENT.md).
 
-```powershell
-docker compose up --build
-```
+The Docker image (two stages: Node builds the website, a slim Python image runs FastAPI as a non-root user with a healthcheck) runs anywhere containers do.
 
-Then open http://127.0.0.1:8000/app/ (website) or http://127.0.0.1:8000/docs (API). Spotify keys are read from your `.env` if you have one; without them the app still starts (search and login are then off). The database runs in its own container and is not reachable from outside it. `Ctrl+C` stops Muse; `docker compose down -v` also deletes the local database.
+## Workflow
 
-| File | Purpose |
-|---|---|
-| `Dockerfile` | Two stages: Node builds the website, then a slim Python image runs FastAPI as a non-root user with a `/health` healthcheck |
-| `docker-compose.yml` | The app plus MongoDB 7 with a healthcheck; the app starts only once the database is healthy |
-| `.dockerignore` | Keeps `.env`, `.git`, tests and `node_modules` out of the image |
-
-## Screenshots
-
-Taken on the deployed app, using Swagger UI as the client until the frontend exists.
-
-**1. Logged in with Spotify:** `GET /api/v1/me`. The response headers show the security headers.
-
-![Logged-in user](docs/screenshots/01-login-me.png)
-
-**2. Saved taste profile:** `PUT /api/v1/preferences`
-
-![Saved preferences](docs/screenshots/02-saved-preferences.png)
-
-**3. Music DNA:** `GET /api/v1/preferences/dna`, a summary of the stated taste and the average feel of its genres
-
-![Music DNA](docs/screenshots/03-music-dna.png)
-
-**4. Curated, explained playlist:** `POST /api/v1/curate` with mood chips "tired" and "low", using the saved profile. Each track has a score, its mood fit and taste fit, and a reason.
-
-![Curate response](docs/screenshots/04-curate-explained.png)
-
-**5. Saved to Spotify:** `POST /api/v1/playlists` creates a private playlist in the user's own account
-
-![Playlist in Spotify](docs/screenshots/05-playlist-in-spotify.png)
-
-## Git workflow
-
-We use **GitHub Flow**:
-
-1. `main` is protected and always working.
-2. Each change is made on a short-lived branch: `feature/<name>`, `fix/<name>`, `docs/<name>` or `chore/<name>`.
-3. Commits follow [Conventional Commits](https://www.conventionalcommits.org/), e.g. `feat(auth): add Spotify OAuth callback`.
-4. Each branch is merged through a pull request after CI passes and a teammate approves.
-5. Milestones are tagged (`v0.1.0`, `v0.2.0`, …) and published as GitHub Releases.
+- **GitHub Flow:** `main` is protected and always deployable; every change is a short-lived branch (`feature/…`, `fix/…`, `docs/…`) merged through a pull request once all CI checks pass.
+- **Conventional Commits** (`feat(curate): …`, `fix(frontend): …`), a [changelog](CHANGELOG.md), and [architecture decision records](docs/adr/) for every significant choice.
 
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
-- [Deployment runbook](docs/DEPLOYMENT.md)
 - [Requirements & risks](docs/REQUIREMENTS.md)
 - [Security, privacy & wellbeing](docs/SECURITY_PRIVACY.md)
-- [Architecture decisions](docs/adr/)
-- [Roadmap](docs/ROADMAP.md)
+- [Deployment runbook](docs/DEPLOYMENT.md)
+- [Architecture decision records](docs/adr/)
+- [Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md)
 
 ## Disclaimer
 

@@ -147,7 +147,11 @@ jobs:
       - name: Audit backend packages (known vulnerabilities)
         run: |
           pip install pip-audit==2.10.1
-          pip-audit -r backend/requirements.txt --progress-spinner off
+          # CVE-2026-137940 (Pillow ImageMath integer overflow) has no fixed release yet.
+          # Muse never uses ImageMath and never opens user images: Pillow only draws
+          # Muse's own covers and Rewind pages. Remove the ignore once Pillow ships a fix.
+          pip-audit -r backend/requirements.txt --progress-spinner off \
+            --ignore-vuln CVE-2026-137940
       - name: Audit website packages shipped to users
         # Dev-only tools (linters, build) are not shipped, so only runtime packages fail the build
         working-directory: frontend

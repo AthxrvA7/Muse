@@ -1,5 +1,7 @@
 """Shared pytest fixtures."""
 
+from collections.abc import Callable
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -25,6 +27,24 @@ def settings() -> Settings:
 @pytest.fixture
 def client(settings: Settings) -> TestClient:
     return TestClient(create_app(settings))
+
+
+@pytest.fixture(autouse=True)
+def _rate_limits_in_one_window(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The app's per-minute limiters see a frozen clock in tests.
+
+    They count in fixed one-minute windows, so on the real clock a test whose requests
+    straddle a minute boundary starts a fresh count and its 429 check fails at random.
+    Tests that need time to pass give the limiter their own fake clock.
+    """
+    from app import main
+    from app.core.security import FixedWindowRateLimiter
+
+    class OneWindowLimiter(FixedWindowRateLimiter):
+        def __init__(self, clock: Callable[[], float] | None = None) -> None:
+            super().__init__(clock or (lambda: 30.0))  # mid-window, never rolls over
+
+    monkeypatch.setattr(main, "FixedWindowRateLimiter", OneWindowLimiter)
 
 
 @pytest.fixture(autouse=True)

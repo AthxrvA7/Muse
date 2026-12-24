@@ -109,6 +109,7 @@ export function PreviewProvider({ children }: { children: ReactNode }) {
   return <PreviewContext.Provider value={value}>{children}</PreviewContext.Provider>;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function usePreview(): PreviewState {
   const value = useContext(PreviewContext);
   if (!value) throw new Error("usePreview must be used inside PreviewProvider");

@@ -1,7 +1,6 @@
 # Muse — System Architecture
 
-> **Status:** v1.1 design (planned, not yet implemented), October 2026. Covers the full system; Phase 1 (this semester) builds the backend. Sections are marked *implemented* as code lands.
-> **Owners:** Atharva (backend, AI/ML, deployment) · Darsh (SCM, CI/CD, Docker) · Piyush (frontend, monitoring)
+> **Status:** implemented and live. Written as the v1.1 design in October 2026 and kept up to date as the system was built.
 
 ---
 
@@ -314,7 +313,7 @@ muse/
 
 | Layer | Choice | Why (and what we changed from the synopsis) |
 |---|---|---|
-| Language | Python 3.12 | Team's strength; best ML ecosystem |
+| Language | Python 3.12 | Best ML ecosystem; one language for the API and the models |
 | Web framework | FastAPI + Uvicorn | Async, typed, free Swagger docs |
 | Validation/config | Pydantic v2 + pydantic-settings | Typed models, env-based config |
 | HTTP client | `httpx2` (async) | Talks to Spotify. *Changed:* `httpx2` (the successor to httpx) is used for both the app and FastAPI's TestClient, so there is one HTTP library; tests fake Spotify with its built-in `MockTransport`, so `respx` isn't needed |
@@ -338,7 +337,7 @@ muse/
 ### 9.1 Branching — GitHub Flow
 - `main` is always working and **protected**: no direct pushes, PR required, 1 approval, CI must pass.
 - Short-lived branches: `feature/<name>`, `fix/<name>`, `docs/<name>`, `chore/<name>`.
-- Each PR is small (1–4 commits) and is reviewed by a teammate.
+- Each PR is small (1–4 commits) and is reviewed before merge.
 - Milestones are tagged: `v0.1.0`, `v0.2.0`, … with GitHub Releases.
 
 ### 9.2 Commit messages — Conventional Commits
@@ -361,7 +360,7 @@ flowchart LR
     D --> R{Pass / Fail}
 ```
 
-> **Implementation status:** the *Lint* (Ruff) and *Tests* (pytest) jobs are live. Type checking, coverage gate, pip-audit, Dependabot and CodeQL are added step by step as the team covers each topic; see the DevOps track in [`ROADMAP.md`](ROADMAP.md).
+> **Implementation status:** all five jobs are live: Lint, Tests (with a 90% coverage gate and database tests against MongoDB), Website, Docker and Dependency audit. Dependabot opens weekly update PRs. The order they were added in is in [`ROADMAP.md`](ROADMAP.md).
 
 Runs on every push and pull request. Alongside it:
 - **CodeQL** (GitHub's free static analysis for public repos) scans for security bugs on every PR and weekly.
@@ -376,7 +375,7 @@ Frontend lint, build and accessibility (axe) jobs are added in Phase 2.
 |---|---|---|---|
 | Runs via | `docker compose up` | GitHub Actions | Render |
 | MongoDB | container | service container | Atlas M0 |
-| Spotify | real (team's dev app) | **mocked** | real |
+| Spotify | real (Muse's dev app) | **mocked** | real |
 | Redirect URI | `http://127.0.0.1:8000/api/v1/auth/callback` | n/a | `https://<app>.onrender.com/api/v1/auth/callback` |
 
 > Spotify no longer accepts `localhost` in redirect URIs — use `127.0.0.1`.
@@ -424,7 +423,7 @@ Full threat model and control mapping: [`SECURITY_PRIVACY.md`](SECURITY_PRIVACY.
 | Constraint | Effect on Muse |
 |---|---|
 | App owner must have **Spotify Premium** | Atharva's Premium account owns the developer app. If that subscription lapses, the app stops working, so this is tracked as risk R1. |
-| Max **5 users** in Development Mode | 3 teammates + faculty + 1 spare; each must be added in the Spotify dashboard |
+| Max **5 users** in Development Mode | Only allowlisted test accounts can log in; each must be added in the Spotify dashboard |
 | Recommendations, Audio Features, Related Artists unavailable | Muse uses its own Genre Knowledge Base and scoring |
 | Artist top tracks, popularity, batch endpoints removed | Candidates come from search only; no popularity weighting |
 | Search `limit` max **10** | Paginate with `offset`; keep query plans small |
@@ -436,10 +435,10 @@ Full threat model and control mapping: [`SECURITY_PRIVACY.md`](SECURITY_PRIVACY.
 
 ## 12. Phase plan
 
-| Phase | Scope | Who |
+| Phase | Scope | Status |
 |---|---|---|
-| **1 — Backend (this semester)** | Built in slices, core first (ADR-0009): mood engine ✅ → recommender → login + MongoDB + Classics → playlist export + privacy. DevOps track (Docker, CD, extra CI) follows the course. | All three (backend-heavy: Atharva) |
-| 2 — Frontend | React dashboard, Music DNA charts, mood input, playlist view | Piyush lead |
-| 3 — Advanced | Feedback loop, adaptive weights, session history, mood trajectory | Atharva + team |
+| **1 — Backend** | Built in slices, core first (ADR-0009): mood engine → recommender → login + MongoDB + Classics → playlist export + privacy. DevOps track: Docker, CD, extended CI. | ✅ Done |
+| 2 — Frontend | React dashboard, Music DNA charts, mood input, playlist view | ✅ Done |
+| 3 — Advanced | Feedback loop, adaptive weights, session history, mood trajectory, Rewind, room mode | ✅ Done |
 
 See [`ROADMAP.md`](ROADMAP.md) for the commit-by-commit plan.

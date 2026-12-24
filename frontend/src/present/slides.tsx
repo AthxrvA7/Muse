@@ -454,7 +454,7 @@ export const SLIDES: Slide[] = [
           <div className="flex items-center gap-5"><Logo className="size-24" /><span className="font-display text-6xl">Muse</span></div>
           <Title size={128} color={C.sun}>Music for how you feel.</Title>
           <p className="mt-8 text-4xl opacity-90">From what you love, for this exact moment.</p>
-          <p className="mt-14 text-2xl opacity-75">Atharva Ingale · Darsh · Piyush — DevOps &amp; SCM project</p>
+          <p className="mt-14 text-2xl opacity-75">Atharva Ingale</p>
         </div>
         <div className="rounded-[2.4rem] p-8 text-center shadow-2xl" style={{ background: CREAM, color: INK }}>
           <div className="text-2xl font-extrabold uppercase tracking-[0.2em]">Scan · tap your mood</div>
@@ -603,7 +603,7 @@ export const SLIDES: Slide[] = [
     bg: `linear-gradient(140deg, #0d4d35 0%, ${C.green} 100%)`,
     fg: CREAM,
     steps: 0,
-    notes: <>Press “Run the pipeline”. Feature branch → PR → five CI jobs on GitHub Actions (lint, tests with real MongoDB, website, Docker compose smoke test, dependency audit) → merge → Render auto-deploys on commit. Darsh can take questions on the pipeline. Then: “Ma'am, the repository is open here” (switch to GitHub).</>,
+    notes: <>Press “Run the pipeline”. Feature branch → PR → five CI jobs on GitHub Actions (lint, tests with real MongoDB, website, Docker compose smoke test, dependency audit) → merge → Render auto-deploys on commit. Then: “Ma'am, the repository is open here” (switch to GitHub).</>,
     render: () => <div className="h-full p-20"><DevOpsSlide /></div>,
   },
   {
@@ -638,7 +638,7 @@ export const SLIDES: Slide[] = [
     bg: `linear-gradient(130deg, ${C.violet} 0%, #6b2580 50%, ${C.pink} 100%)`,
     fg: CREAM,
     steps: 0,
-    notes: <>Read the room's personality with drama. Thank ma'am and the class. “The code, the CI runs and every PR are on GitHub. Questions?” Darsh answers SCM/CI, Piyush answers the website, you take the rest.</>,
+    notes: <>Read the room's personality with drama. Thank ma'am and the class. “The code, the CI runs and every PR are on GitHub. Questions?”</>,
     render: ({ room }) => (
       <div className="grid h-full grid-cols-[1fr_440px] items-center gap-12 p-24">
         <div>

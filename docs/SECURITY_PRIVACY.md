@@ -144,5 +144,5 @@ CI tests never need real secrets; they use generated test values.
 
 ## 8. Open items requiring human review
 - [ ] Faculty or counsellor review of the wellbeing phrase list and message (§5).
-- [ ] Teammate review of this threat model after the auth PR merges.
+- [ ] Independent review of this threat model.
 - [ ] Re-verify Spotify developer-terms compliance before the final demo.

@@ -1,7 +1,5 @@
 # Muse website (frontend)
 
-**Owner:** Piyush (frontend, UI/UX, monitoring)
-
 React 19, TypeScript, Vite, Tailwind CSS 4, shadcn-style components (Radix), Framer Motion, Lucide icons, React Router, Recharts.
 
 The built site is served by the Muse backend at **`/app/`**, from the same server as the API. The browser talks to one origin, so the Spotify login cookie works without CORS, and the backend's Origin check and Content-Security-Policy protect it.

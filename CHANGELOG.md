@@ -5,6 +5,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-25
+
+The complete app: Classics, Essential and Advanced stages, live on Render.
+
+### Maintenance
+- Fixed: rate-limit tests could fail at random when their requests straddled a minute boundary; the app's limiters now see a frozen clock in tests
+- Dependency audit skips CVE-2026-137940 (Pillow `ImageMath`, no fixed release yet); Muse never uses `ImageMath` or opens user images
+- Updated: pymongo 4.20.1, pydantic-settings 2.16.3, pytest 9.2.0, ruff 0.17.6, pyarrow 26.0.1, lucide-react 1.78.0, tailwind-merge 3.7.1, Vite 8.4.1, ESLint 10.16.0 and other dev tools; `setup-node` 7.2.0, `setup-python` 7.1.0
+- README refreshed with the live demo, screenshots, a "How it works" diagram and the full tech stack
+
 ### Added
 - System architecture document (`docs/ARCHITECTURE.md`)
 - Requirements with acceptance criteria, assumptions, scoped-down items and risk register (`docs/REQUIREMENTS.md`)
@@ -177,3 +187,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - Lint: tests may contain fake secrets (Ruff S105/S106 allowed in `tests/` only)
 - The classifier is used only when it is at least 50% confident; neutral text ("need to study") falls back to mood words instead of a guessed emotion
 - Swagger's example mood request no longer pre-fills `mode`, which was overriding the detected intent
+
+[Unreleased]: https://github.com/AthxrvA7/Muse/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/AthxrvA7/Muse/compare/v0.2.0...v1.0.0
